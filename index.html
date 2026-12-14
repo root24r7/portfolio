@@ -12,157 +12,186 @@
       --border: #111111;
     }
 
-    * { box-sizing: border-box; }
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
 
-    body {
+    html, body {
       margin: 0;
-      padding: 48px 24px 64px;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
       background: var(--bg);
       color: var(--fg);
-      font-family: system-ui, -apple-system, sans-serif;
-      max-width: 1080px;
-      margin-inline: auto;
+      font-family: "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
     }
 
-    /* Auf Geräten mit Maus/Trackpad nativen Cursor ausblenden für Bild-Cursor */
+    /* Nativen Mauszeiger ausblenden, wenn ein Bild-Cursor geladen ist */
     @media (pointer: fine) {
-      body, a, button, input, textarea, .tile { cursor: none !important; }
-      #custom-cursor { display: block; }
+      body.has-custom-cursor,
+      body.has-custom-cursor a,
+      body.has-custom-cursor button,
+      body.has-custom-cursor input,
+      body.has-custom-cursor textarea,
+      body.has-custom-cursor .stream-item {
+        cursor: none !important;
+      }
+      #custom-cursor {
+        display: block;
+      }
     }
+
     @media (pointer: coarse) {
-      #custom-cursor { display: none !important; }
+      #custom-cursor {
+        display: none !important;
+      }
     }
 
     #custom-cursor {
       position: fixed;
-      top: 0;
-      left: 0;
-      width: 36px;
-      height: 36px;
+      top: -100px;
+      left: -100px;
+      width: 44px;
+      height: 44px;
       pointer-events: none;
       z-index: 9999;
       transform: translate(-50%, -50%);
       object-fit: contain;
+      display: none;
     }
 
+    /* Fixer Header oben: Name & Kontakt */
     header {
-      margin-bottom: 40px;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 500;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding: 20px 26px;
+      pointer-events: none;
     }
 
-    h1 {
+    header h1 {
       margin: 0;
-      font-size: 1.5rem;
-      font-weight: 600;
+      font-size: 1.05rem;
+      font-weight: 500;
       letter-spacing: -0.01em;
+      pointer-events: auto;
+      background: rgba(255, 255, 255, 0.85);
+      padding: 2px 6px;
     }
 
-    /* Desktop: 3 Spalten (2 Zeilen bei 6 Bildern) */
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 24px;
-    }
-
-    /* Mobil: 2 Spalten (3 Zeilen bei 6 Bildern) */
-    @media (max-width: 720px) {
-      body { padding: 32px 16px 48px; }
-      .grid {
-        grid-template-columns: repeat(2, 1fr);
-        gap: 14px;
-      }
-    }
-
-    .tile {
-      display: block;
-      aspect-ratio: 1 / 1;
-      overflow: hidden;
-      background: #f3f3f3;
-      border: 1px solid #e5e5e5;
-    }
-
-    .tile img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-      transition: transform 0.25s ease;
-    }
-
-    .tile:hover img {
-      transform: scale(1.02);
-    }
-
-    footer {
-      margin-top: 48px;
-    }
-
-    .link-btn {
-      background: none;
+    .contact-trigger {
+      pointer-events: auto;
+      background: rgba(255, 255, 255, 0.85);
       border: none;
-      padding: 0;
+      padding: 2px 6px;
       font: inherit;
-      font-size: 1.1rem;
+      font-size: 1.05rem;
       font-weight: 500;
       color: var(--fg);
       text-decoration: underline;
       text-underline-offset: 4px;
+      cursor: pointer;
     }
 
-    /* Modals für Projektansicht & Kontakt */
+    /* Bühne für den laufenden Bilderstrom */
+    #stage {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    .stream-item {
+      position: absolute;
+      top: 0;
+      left: 0;
+      will-change: transform, opacity;
+      transition: opacity 0.28s ease, filter 0.28s ease;
+      cursor: pointer;
+    }
+
+    .stream-item.vanishing {
+      opacity: 0 !important;
+      pointer-events: none;
+    }
+
+    .stream-item img {
+      display: block;
+      width: 100%;
+      height: auto;
+      pointer-events: none;
+    }
+
+    .stream-caption {
+      margin-top: 6px;
+      font-size: 0.78rem;
+      line-height: 1.35;
+      color: var(--fg);
+      max-width: 95%;
+    }
+
+    .stream-caption em {
+      color: var(--muted);
+      font-style: italic;
+    }
+
+    /* Dezenter Wiederherstellen-Button unten rechts, falls Bilder weggeklickt wurden */
+    #restore-btn {
+      position: fixed;
+      bottom: 18px;
+      right: 24px;
+      z-index: 450;
+      background: rgba(255, 255, 255, 0.9);
+      border: 1px solid #d4d4d4;
+      padding: 6px 11px;
+      font: inherit;
+      font-size: 0.8rem;
+      color: var(--muted);
+      display: none;
+      cursor: pointer;
+    }
+
+    #restore-btn.visible {
+      display: inline-block;
+    }
+
+    /* Kontakt-Overlay */
     .modal-backdrop {
       position: fixed;
       inset: 0;
       background: rgba(255, 255, 255, 0.96);
       display: none;
       overflow-y: auto;
-      padding: 48px 24px;
+      padding: 64px 24px;
       z-index: 1000;
     }
 
-    .modal-backdrop.open { display: block; }
+    .modal-backdrop.open {
+      display: block;
+    }
 
     .modal-inner {
-      max-width: 680px;
+      max-width: 520px;
       margin: 0 auto;
     }
 
     .close-btn {
       background: none;
       border: 1px solid var(--border);
-      padding: 8px 14px;
+      padding: 7px 14px;
       font: inherit;
       font-size: 0.9rem;
       margin-bottom: 28px;
+      cursor: pointer;
     }
 
-    #project-img {
-      width: 100%;
-      max-height: 70vh;
-      object-fit: contain;
-      background: #f6f6f6;
-      margin-bottom: 20px;
-      display: block;
-    }
-
-    #project-title {
-      font-size: 1.3rem;
-      margin: 0 0 6px;
-    }
-
-    #project-meta {
-      color: var(--muted);
-      font-style: italic;
-      margin: 0 0 18px;
-      font-size: 0.95rem;
-    }
-
-    #project-desc {
-      line-height: 1.6;
-      white-space: pre-line;
-      margin: 0;
-    }
-
-    /* Kontaktformular */
     form {
       display: flex;
       flex-direction: column;
@@ -170,35 +199,52 @@
     }
 
     label {
+      display: block;
       font-size: 0.9rem;
       font-weight: 500;
+      margin-bottom: 5px;
     }
 
     input, textarea {
       width: 100%;
-      padding: 12px;
+      padding: 11px 12px;
       border: 1px solid var(--border);
       font: inherit;
       font-size: 1rem;
       background: #fff;
       color: #111;
+      border-radius: 0;
     }
 
-    textarea { min-height: 140px; resize: vertical; }
+    textarea {
+      min-height: 140px;
+      resize: vertical;
+    }
 
     .submit-btn {
       background: #111;
       color: #fff;
       border: 1px solid #111;
-      padding: 14px 20px;
+      padding: 12px 20px;
       font: inherit;
-      font-weight: 600;
+      font-weight: 500;
       align-self: flex-start;
+      cursor: pointer;
     }
 
     #contact-status {
-      margin-top: 10px;
+      margin: 6px 0 0;
+      font-size: 0.9rem;
       font-weight: 500;
+    }
+
+    @media (max-width: 720px) {
+      header {
+        padding: 16px 16px;
+      }
+      .stream-caption {
+        font-size: 0.72rem;
+      }
     }
   </style>
 </head>
@@ -208,32 +254,18 @@
 
   <header>
     <h1>Ruth Lübke</h1>
+    <button type="button" class="contact-trigger" onclick="openContact()">Kontakt</button>
   </header>
 
-  <main>
-    <div class="grid" id="project-grid"></div>
-  </main>
+  <main id="stage" aria-label="Arbeiten von Ruth Lübke"></main>
 
-  <footer>
-    <button class="link-btn" onclick="openContact()">Kontakt</button>
-  </footer>
+  <button type="button" id="restore-btn" onclick="restoreAllItems()">Alle Bilder wieder einblenden</button>
 
-  <!-- Projekt-Detailansicht -->
-  <div class="modal-backdrop" id="project-modal" onclick="if(event.target===this) closeModals()">
+  <!-- Kontakt-Overlay -->
+  <div class="modal-backdrop" id="contact-modal" onclick="if(event.target===this) closeContact()">
     <div class="modal-inner">
-      <button class="close-btn" onclick="closeModals()">← Zurück</button>
-      <img id="project-img" src="" alt="" />
-      <h2 id="project-title"></h2>
-      <p id="project-meta"></p>
-      <p id="project-desc"></p>
-    </div>
-  </div>
-
-  <!-- Kontakt-Formular -->
-  <div class="modal-backdrop" id="contact-modal" onclick="if(event.target===this) closeModals()">
-    <div class="modal-inner">
-      <button class="close-btn" onclick="closeModals()">← Zurück</button>
-      <h2 style="margin-top:0;">Kontakt</h2>
+      <button type="button" class="close-btn" onclick="closeContact()">← Zurück</button>
+      <h2 style="margin:0 0 18px; font-weight:500; font-size:1.25rem;">Kontakt</h2>
       <form id="contact-form" onsubmit="sendContact(event)">
         <div>
           <label for="sender-email">Deine E-Mail-Adresse *</label>
@@ -241,100 +273,237 @@
         </div>
         <div>
           <label for="sender-msg">Nachricht *</label>
-          <textarea id="sender-msg" name="message" required placeholder="Deine Nachricht an Ruth Lübke..."></textarea>
+          <textarea id="sender-msg" name="message" required placeholder="Nachricht an Ruth Lübke..."></textarea>
         </div>
-        <button class="submit-btn" type="submit" id="submit-btn">Senden</button>
+        <button type="submit" class="submit-btn" id="submit-btn">Senden</button>
         <p id="contact-status"></p>
       </form>
     </div>
   </div>
 
   <script>
-    // 1. Neues Formspree-Formular mit Ziel ruthrubers@gmail.com anlegen & Code hier eintragen:
+    // 1. Formspree-Endpunkt (mit Zieladresse ruthrubers@gmail.com verknüpfen):
     const CONTACT_ENDPOINT = "https://formspree.io/f/DEIN_PORTFOLIO_FORMSPREE_CODE";
 
-    // 2. Deine Cursor-Bilder (wechseln bei jedem Klick der Reihe nach durch):
-    // Lege z. B. cursor1.png, cursor2.png, cursor3.png ins Repo (transparentes PNG, ca. 64x64px)
+    // 2. Deine Cursor-Bilder (einfach als PNG mit transparentem Hintergrund ins Repo laden):
     const CURSOR_IMAGES = [
       "cursor1.png",
       "cursor2.png",
       "cursor3.png"
     ];
 
-    // 3. Deine 6 Projekte (Bilddateien ins Repo hochladen und Namen hier anpassen):
-    const PROJECTS = [
+    // 3. Deine Arbeiten (beliebig viele Bilder – Dateinamen & Texte anpassen):
+    // size: "small" | "medium" | "large" steuert die unterschiedlichen Größen im Strom
+    const WORKS = [
       {
-        title: "Perspectives – Bauhaus Museum Dessau, 2024",
-        meta: "Installation, Drahtfiguren, Audio 23:19 min",
-        thumb: "projekt1.jpg",
-        description: "Für Perspectives habe ich Kinder zwischen zwei und elf Jahren zu Leben, Tod und ungewöhnlichen Vorstellungen vom Sterben interviewt. Ihre Zeichnungen bildeten die Grundlage für eine Serie von filigranen Drahtfiguren auf kleinen plastischen Fundamenten."
+        src: "projekt1.jpg",
+        title: "Perspectives, 2024",
+        meta: "Drahtfiguren, Audio 23:19 min, Bauhaus Museum Dessau",
+        size: "large"
       },
       {
-        title: "HEY LOOK: A SEA HORSE – GAK Bremen, 2023",
-        meta: "Pferdedecken Gr. XS, Faden, Nagelgel, Trockengestell, 8-teilig, je 90 x 60 cm",
-        thumb: "projekt2.jpg",
-        description: "Die Arbeit ist als Schöpfungsgeschichte angelegt. Auf winzig kleine Pferdedecken genähte Zeichnungen werden auf einem Trockengestell aus dem Reitstall präsentiert."
+        src: "projekt2.jpg",
+        title: "HEY LOOK: A SEA HORSE, 2023",
+        meta: "Pferdedecken Gr. XS, Faden, Nagelgel, Trockengestell, GAK Bremen",
+        size: "medium"
       },
       {
-        title: "“what you longed for” (motherhood) – GAK Bremen, 2018",
-        meta: "Jahresgaben der Gesellschaft für aktuelle Kunst, Pills with unknown content",
-        thumb: "projekt3.jpg",
-        description: "Beschreibung für Projekt 3 ergänzen."
+        src: "projekt3.jpg",
+        title: "“what you longed for” (motherhood), 2018",
+        meta: "Jahresgaben der Gesellschaft für aktuelle Kunst, Bremen",
+        size: "small"
       },
       {
-        title: "Haushaltsdrucke (keine Zeit für Kunst), Mai 2020",
-        meta: "Veröffentlicht in error:ines Das FLINT* Magazin Ausgabe #2 peaks of anger",
-        thumb: "projekt4.jpg",
-        description: "Zwischen Elternschaft und Corona produziere ich verzweifelt mit den Dingen, die mich umgeben – etwa Kondom, Zwiebelnetz oder Tangle Teazer."
+        src: "projekt4.jpg",
+        title: "Haushaltsdrucke (keine Zeit für Kunst), 2020",
+        meta: "Veröffentlicht in error:ines Das FLINT* Magazin #2",
+        size: "large"
       },
       {
-        title: "Projekt 5",
-        meta: "Material, Jahr",
-        thumb: "projekt5.jpg",
-        description: "Beschreibung für Projekt 5 ergänzen."
+        src: "projekt5.jpg",
+        title: "Arbeit 5, 2024",
+        meta: "Material, Maße",
+        size: "medium"
       },
       {
-        title: "Projekt 6",
-        meta: "Material, Jahr",
-        thumb: "projekt6.jpg",
-        description: "Beschreibung für Projekt 6 ergänzen."
+        src: "projekt6.jpg",
+        title: "Arbeit 6, 2024",
+        meta: "Material, Maße",
+        size: "small"
       }
     ];
 
-    // Raster mit den 6 Projekten aufbauen
-    const grid = document.getElementById("project-grid");
-    PROJECTS.forEach((p, idx) => {
-      const a = document.createElement("a");
-      a.href = "#projekt-" + (idx + 1);
-      a.className = "tile";
-      a.onclick = (e) => { e.preventDefault(); openProject(idx); };
-      a.innerHTML = `<img src="${p.thumb}" alt="${p.title}" loading="lazy" />`;
-      grid.appendChild(a);
-    });
+    // =========================================================================
+    // BENUTZERDEFINIERTER BILD-CURSOR (wechselt bei jedem Klick)
+    // =========================================================================
+    const cursorEl = document.getElementById("custom-cursor");
+    let cursorIdx = 0;
 
-    function openProject(idx) {
-      const p = PROJECTS[idx];
-      document.getElementById("project-img").src = p.thumb;
-      document.getElementById("project-img").alt = p.title;
-      document.getElementById("project-title").textContent = p.title;
-      document.getElementById("project-meta").textContent = p.meta;
-      document.getElementById("project-desc").textContent = p.description;
-      document.getElementById("project-modal").classList.add("open");
+    function initCustomCursor() {
+      if (!CURSOR_IMAGES.length) return;
+      const testImg = new Image();
+      testImg.onload = () => {
+        cursorEl.src = CURSOR_IMAGES[0];
+        document.body.classList.add("has-custom-cursor");
+      };
+      testImg.src = CURSOR_IMAGES[0];
     }
 
+    document.addEventListener("mousemove", (e) => {
+      cursorEl.style.left = e.clientX + "px";
+      cursorEl.style.top = e.clientY + "px";
+    });
+
+    document.addEventListener("click", () => {
+      if (CURSOR_IMAGES.length > 1 && document.body.classList.contains("has-custom-cursor")) {
+        cursorIdx = (cursorIdx + 1) % CURSOR_IMAGES.length;
+        cursorEl.src = CURSOR_IMAGES[cursorIdx];
+      }
+    });
+
+    initCustomCursor();
+
+    // =========================================================================
+    // ENDLOS LAUFENDER BILDERSTROM MIT UNTERSCHIEDLICHEN GRÖSSEN & WEGKLICKEN
+    // =========================================================================
+    const stage = document.getElementById("stage");
+    const restoreBtn = document.getElementById("restore-btn");
+    const streamItems = [];
+    let hiddenCount = 0;
+
+    function getSizeWidth(size) {
+      const vw = window.innerWidth;
+      const isMobile = vw < 720;
+      if (isMobile) {
+        if (size === "large") return Math.round(vw * 0.62);
+        if (size === "medium") return Math.round(vw * 0.46);
+        return Math.round(vw * 0.34);
+      } else {
+        if (size === "large") return Math.round(Math.min(460, vw * 0.32));
+        if (size === "medium") return Math.round(Math.min(310, vw * 0.22));
+        return Math.round(Math.min(200, vw * 0.14));
+      }
+    }
+
+    function buildStream() {
+      stage.innerHTML = "";
+      streamItems.length = 0;
+      hiddenCount = 0;
+      restoreBtn.classList.remove("visible");
+
+      // Arbeiten doppeln, damit der Strom auf breiten Bildschirmen lückenlos durchläuft
+      const sequence = [...WORKS, ...WORKS];
+      const vh = window.innerHeight;
+      let cursorX = 40;
+
+      // Versetzte vertikale Bahnen (wie frei im Raum schwebend)
+      const verticalTracks = [0.12, 0.44, 0.24, 0.56, 0.16, 0.48];
+
+      sequence.forEach((work, i) => {
+        const el = document.createElement("figure");
+        el.className = "stream-item";
+        el.style.margin = "0";
+
+        const width = getSizeWidth(work.size);
+        el.style.width = width + "px";
+
+        const trackY = verticalTracks[i % verticalTracks.length];
+        const topPx = Math.max(68, Math.round(vh * trackY));
+
+        el.innerHTML = `
+          <img src="${work.src}" alt="${work.title}" />
+          <figcaption class="stream-caption">
+            <span>${work.title}</span><br />
+            <em>${work.meta}</em>
+          </figcaption>
+        `;
+
+        // Klick auf ein Bild lässt es verschwinden
+        el.addEventListener("click", () => {
+          if (el.classList.contains("vanishing")) return;
+          el.classList.add("vanishing");
+          hiddenCount++;
+          restoreBtn.classList.add("visible");
+          setTimeout(() => {
+            el.style.display = "none";
+          }, 290);
+        });
+
+        stage.appendChild(el);
+
+        const gap = Math.round(width * 0.35) + 60;
+        streamItems.push({
+          el,
+          x: cursorX,
+          y: topPx,
+          width,
+          speed: 0.55 // Laufgeschwindigkeit (höher = schneller)
+        });
+
+        cursorX += width + gap;
+      });
+    }
+
+    function restoreAllItems() {
+      streamItems.forEach((item) => {
+        item.el.style.display = "block";
+        requestAnimationFrame(() => {
+          item.el.classList.remove("vanishing");
+        });
+      });
+      hiddenCount = 0;
+      restoreBtn.classList.remove("visible");
+    }
+
+    function animateStream() {
+      // Gesamtbreite des Bandes berechnen
+      let maxRight = 0;
+      streamItems.forEach((item) => {
+        if (item.x + item.width > maxRight) maxRight = item.x + item.width;
+      });
+
+      streamItems.forEach((item) => {
+        item.x -= item.speed;
+
+        // Wenn das Element links komplett rausgerutscht ist, rechts wieder einreihen
+        if (item.x + item.width < -60) {
+          const rightmost = streamItems.reduce(
+            (max, other) => Math.max(max, other.x + other.width),
+            window.innerWidth
+          );
+          item.x = rightmost + Math.round(item.width * 0.35) + 60;
+        }
+
+        item.el.style.transform = `translate3d(${item.x}px, ${item.y}px, 0)`;
+      });
+
+      requestAnimationFrame(animateStream);
+    }
+
+    buildStream();
+    animateStream();
+
+    let resizeTimer;
+    window.addEventListener("resize", () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(buildStream, 250);
+    });
+
+    // =========================================================================
+    // KONTAKT-OVERLAY & VERSAND AN RUTHRUBERS@GMAIL.COM
+    // =========================================================================
     function openContact() {
       document.getElementById("contact-modal").classList.add("open");
     }
 
-    function closeModals() {
-      document.querySelectorAll(".modal-backdrop").forEach(m => m.classList.remove("open"));
+    function closeContact() {
+      document.getElementById("contact-modal").classList.remove("open");
     }
 
     document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") closeModals();
+      if (e.key === "Escape") closeContact();
     });
 
-    // Kontaktformular absenden (E-Mail ist per HTML5 required + Prüfung erzwungen)
     async function sendContact(e) {
       e.preventDefault();
       const email = document.getElementById("sender-email").value.trim();
@@ -353,7 +522,10 @@
       try {
         const res = await fetch(CONTACT_ENDPOINT, {
           method: "POST",
-          headers: { "Content-Type": "application/json", "Accept": "application/json" },
+          headers: {
+            "Content-Type": "application/json",
+            "Accept": "application/json"
+          },
           body: JSON.stringify({
             email: email,
             _replyto: email,
@@ -369,25 +541,6 @@
         btn.disabled = false;
       }
     }
-
-    // Benutzerdefinierter Bild-Cursor + Wechsel bei jedem Klick
-    const cursorEl = document.getElementById("custom-cursor");
-    let cursorIdx = 0;
-    if (CURSOR_IMAGES.length > 0) {
-      cursorEl.src = CURSOR_IMAGES[0];
-    }
-
-    document.addEventListener("mousemove", (e) => {
-      cursorEl.style.left = e.clientX + "px";
-      cursorEl.style.top = e.clientY + "px";
-    });
-
-    document.addEventListener("click", () => {
-      if (CURSOR_IMAGES.length > 1) {
-        cursorIdx = (cursorIdx + 1) % CURSOR_IMAGES.length;
-        cursorEl.src = CURSOR_IMAGES[cursorIdx];
-      }
-    });
   </script>
 </body>
 </html>
