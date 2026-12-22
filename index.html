@@ -117,14 +117,27 @@
 
   <script>
         // Deine freigestellten PNG-Dateien (liegen direkt neben index.html im portfolio-Repo):
-    const OBJECTS = [
+     const FALLBACK_OBJECTS = [
       "objekt1.png",
       "objekt2.png",
       "objekt3.png",
       "objekt4.png",
       "objekt5.png",
-      "objekt6.png"
+      "objekt6.png",
+      "objekt7.png"
     ];
+
+    async function loadObjectList() {
+      try {
+        const res = await fetch("./objects.json", { cache: "no-store" });
+        if (!res.ok) throw new Error("no manifest");
+        const list = await res.json();
+        return Array.isArray(list) && list.length ? list : FALLBACK_OBJECTS;
+      } catch {
+        return FALLBACK_OBJECTS;
+      }
+    }
+
 
     const MIN_WIDTH = 500;   // Mindestbreite in px (darunter gilt ein Bild als „zu klein“)
     const MIN_HEIGHT = 500;  // Mindesthöhe in px
@@ -155,18 +168,28 @@
 
     // Filtern, welche Bilder groß genug sind
     Promise.all(
-      OBJECTS.map(
-        (src) =>
-          new Promise((resolve) => {
-            const test = new Image();
-            test.onload = () => {
-              const ok = test.naturalWidth >= MIN_WIDTH || test.naturalHeight >= MIN_HEIGHT;
-              resolve(ok ? src : null);
-            };
-            test.onerror = () => resolve(null);
-            test.src = src;
-          })
-      )
+          loadObjectList().then((objectList) => {
+      Promise.all(
+        objectList.map(
+          (src) =>
+            new Promise((resolve) => {
+              const test = new Image();
+              test.onload = () => {
+                const ok = test.naturalWidth >= MIN_WIDTH || test.naturalHeight >= MIN_HEIGHT;
+                resolve(ok ? src : null);
+              };
+              test.onerror = () => resolve(null);
+              test.src = src;
+            })
+        )
+      ).then((results) => {
+        usableObjects = results.filter(Boolean);
+        if (usableObjects.length === 0) usableObjects = [...objectList];
+        currentIndex = 0;
+        applySizingForImage(usableObjects[0]);
+      });
+    });
+
     ).then((results) => {
       usableObjects = results.filter(Boolean);
       if (usableObjects.length === 0) usableObjects = [...OBJECTS];
