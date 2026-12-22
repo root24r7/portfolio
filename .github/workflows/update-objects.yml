@@ -21,14 +21,14 @@ jobs:
       - uses: actions/checkout@v4
       - name: Build objects.json
         run: |
-          node -e '
-            const fs = require("fs");
-            const files = fs.readdirSync(".")
-              .filter(f => /\.(png|jpe?g|webp)$/i.test(f))
-              .filter(f => !/^cursor/i.test(f))
-              .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
-            fs.writeFileSync("objects.json", JSON.stringify(files, null, 2) + "\n");
-          '
+          node - << 'EOF'
+          const fs = require("fs");
+          const files = fs.readdirSync(".")
+          .filter(f => /^objekt\d+\.(png|jpe?g|webp)$/i.test(f))
+          .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+          fs.writeFileSync("objects.json", JSON.stringify(files, null, 2) + "\n");
+          EOF
+
       - name: Commit if changed
         run: |
           git config user.name "github-actions[bot]"
