@@ -243,7 +243,7 @@
       }
     }
 
-        function showNextObject() {
+            function showNextObject() {
       if (!usableObjects.length) return;
       currentIndex = (currentIndex + 1) % usableObjects.length;
       applySizingForImage(usableObjects[currentIndex]);
@@ -286,6 +286,12 @@
 
         updateObjectPosition();
         requestAnimationFrame(tickMobileMotion);
+      }
+
+      updateObjectPosition();
+      requestAnimationFrame(tickMobileMotion);
+    }
+
       }
 
       updateObjectPosition();
