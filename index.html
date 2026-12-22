@@ -171,6 +171,7 @@
     }
 
         // Filtern, welche Bilder groß genug sind
+        // Filtern, welche Bilder groß genug sind
     loadObjectList().then((objectList) => {
       Promise.all(
         objectList.map(
@@ -178,7 +179,9 @@
             new Promise((resolve) => {
               const test = new Image();
               test.onload = () => {
-                const ok = test.naturalWidth >= MIN_WIDTH || test.naturalHeight >= MIN_HEIGHT;
+                const ok =
+                  test.naturalWidth >= MIN_WIDTH ||
+                  test.naturalHeight >= MIN_HEIGHT;
                 resolve(ok ? src : null);
               };
               test.onerror = () => resolve(null);
@@ -192,8 +195,6 @@
         applySizingForImage(usableObjects[0]);
       });
     });
-
-
         const isMobileMode =
       window.matchMedia("(pointer: coarse)").matches || window.innerWidth <= 720;
 
