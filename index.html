@@ -267,7 +267,7 @@
         if (e.target.closest("a")) return;
         enableMotionIfNeeded();
         showNextObject();
-      }, { once: false });
+              }, { once: false });
 
       // Sanftes Schweben + Rutschen an die Kanten je nach Kippung
       function tickMobileMotion() {
@@ -291,32 +291,6 @@
       updateObjectPosition();
       requestAnimationFrame(tickMobileMotion);
     }
-
-      updateObjectPosition();
-      requestAnimationFrame(tickMobileMotion);
-    }
-
-        const padX = imgEl.offsetWidth * 0.35;
-        const padY = imgEl.offsetHeight * 0.35;
-
-        // Leichtes Eigen-Schweben + Kipp-Beschleunigung
-        const driftX = Math.sin(performance.now() * 0.0012) * 0.08;
-        const driftY = Math.cos(performance.now() * 0.001) * 0.08;
-
-        velX = (velX + tiltX * 0.55 + driftX) * 0.92;
-        velY = (velY + tiltY * 0.55 + driftY) * 0.92;
-
-        posX = Math.max(padX, Math.min(window.innerWidth - padX, posX + velX));
-        posY = Math.max(padY, Math.min(window.innerHeight - padY, posY + velY));
-
-        updateObjectPosition();
-        requestAnimationFrame(tickMobileMotion);
-      }
-
-      updateObjectPosition();
-      requestAnimationFrame(tickMobileMotion);
-    }
-
   </script>
 </body>
 </html>
