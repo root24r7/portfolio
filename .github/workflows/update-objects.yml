@@ -1,0 +1,39 @@
+name: Update objects manifest
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - '**.png'
+      - '**.jpg'
+      - '**.jpeg'
+      - '**.webp'
+      - '!objects.json'
+
+permissions:
+  contents: write
+
+jobs:
+  manifest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build objects.json
+        run: |
+          node -e '
+            const fs = require("fs");
+            const files = fs.readdirSync(".")
+              .filter(f => /\.(png|jpe?g|webp)$/i.test(f))
+              .filter(f => !/^cursor/i.test(f))
+              .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+            fs.writeFileSync("objects.json", JSON.stringify(files, null, 2) + "\n");
+          '
+      - name: Commit if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add objects.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Update objects.json"
+            git push
+          fi
