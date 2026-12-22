@@ -174,34 +174,90 @@
       applySizingForImage(usableObjects[0]);
     });
 
-    // Desktop: folgt dem Cursor
-    document.addEventListener("mousemove", (e) => {
-      imgEl.style.left = e.clientX + "px";
-      imgEl.style.top = e.clientY + "px";
-    });
+        const isMobileMode =
+      window.matchMedia("(pointer: coarse)").matches || window.innerWidth <= 720;
 
-    // Mobil: folgt dem Finger
-    document.addEventListener("touchmove", (e) => {
-      if (e.touches.length > 0) {
-        imgEl.style.left = e.touches[0].clientX + "px";
-        imgEl.style.top = e.touches[0].clientY + "px";
+    // Startposition (Mitte) & aktuelle Geschwindigkeit für den Schwebemodus
+    let posX = window.innerWidth * 0.5;
+    let posY = window.innerHeight * 0.5;
+    let velX = 0;
+    let velY = 0;
+    let tiltX = 0; // -1 (links) .. +1 (rechts)
+    let tiltY = 0; // -1 (oben) .. +1 (unten)
+    let motionEnabled = false;
+
+    function updateObjectPosition() {
+      imgEl.style.left = `${posX}px`;
+      imgEl.style.top = `${posY}px`;
+    }
+
+    function handleOrientation(event) {
+      // gamma: links/rechts (-90..90), beta: vorne/hinten (-180..180)
+      const gamma = typeof event.gamma === "number" ? event.gamma : 0;
+      const beta = typeof event.beta === "number" ? event.beta : 0;
+
+      tiltX = Math.max(-1, Math.min(1, gamma / 35));
+      // Neutral bei ~45° Haltewinkel; nach hinten/über Kopf kippen zieht nach oben
+      tiltY = Math.max(-1, Math.min(1, (beta - 45) / 45));
+    }
+
+    async function enableMotionIfNeeded() {
+      if (!isMobileMode || motionEnabled) return;
+      motionEnabled = true;
+
+      if (
+        typeof DeviceOrientationEvent !== "undefined" &&
+        typeof DeviceOrientationEvent.requestPermission === "function"
+      ) {
+        try {
+          const res = await DeviceOrientationEvent.requestPermission();
+          if (res === "granted") {
+            window.addEventListener("deviceorientation", handleOrientation, true);
+          }
+        } catch {
+          // Falls abgelehnt: Bild bleibt einfach schwebend in der Mitte
+        }
+      } else if ("DeviceOrientationEvent" in window) {
+        window.addEventListener("deviceorientation", handleOrientation, true);
       }
-    }, { passive: true });
+    }
 
-    // Klick wechselt zum nächsten Objekt (E-Mail-Link bleibt klickbar)
-    document.addEventListener("click", (e) => {
-      if (e.target.closest("a")) return;
-      if (usableObjects.length <= 1) return;
-      currentIndex = (currentIndex + 1) % usableObjects.length;
-      applySizingForImage(usableObjects[currentIndex]);
-    });
+    if (!isMobileMode) {
+      // Desktop: klassischer Cursor-Modus
+      document.addEventListener("mousemove", (e) => {
+        posX = e.clientX;
+        posY = e.clientY;
+        updateObjectPosition();
+      });
+    } else {
+      // Mobil: beim ersten Tippen Sensor-Freigabe anfragen & Bild weiterschalten
+      document.addEventListener("click", (e) => {
+        if (e.target.closest("a")) return;
+        enableMotionIfNeeded();
+      }, { once: false });
 
-    // Bei Fenstergrößenänderung aktuelles Bild neu einpassen
-    window.addEventListener("resize", () => {
-      if (usableObjects.length > 0) {
-        applySizingForImage(usableObjects[currentIndex]);
+      // Sanftes Schweben + Rutschen an die Kanten je nach Kippung
+      function tickMobileMotion() {
+        const padX = imgEl.offsetWidth * 0.35;
+        const padY = imgEl.offsetHeight * 0.35;
+
+        // Leichtes Eigen-Schweben + Kipp-Beschleunigung
+        const driftX = Math.sin(performance.now() * 0.0012) * 0.08;
+        const driftY = Math.cos(performance.now() * 0.001) * 0.08;
+
+        velX = (velX + tiltX * 0.55 + driftX) * 0.92;
+        velY = (velY + tiltY * 0.55 + driftY) * 0.92;
+
+        posX = Math.max(padX, Math.min(window.innerWidth - padX, posX + velX));
+        posY = Math.max(padY, Math.min(window.innerHeight - padY, posY + velY));
+
+        updateObjectPosition();
+        requestAnimationFrame(tickMobileMotion);
       }
-    });
+
+      updateObjectPosition();
+      requestAnimationFrame(tickMobileMotion);
+    }
 
   </script>
 </body>
