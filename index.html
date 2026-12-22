@@ -170,9 +170,8 @@
       probe.src = src;
     }
 
-    // Filtern, welche Bilder groß genug sind
-    Promise.all(
-          loadObjectList().then((objectList) => {
+        // Filtern, welche Bilder groß genug sind
+    loadObjectList().then((objectList) => {
       Promise.all(
         objectList.map(
           (src) =>
@@ -194,11 +193,6 @@
       });
     });
 
-    ).then((results) => {
-      usableObjects = results.filter(Boolean);
-      if (usableObjects.length === 0) usableObjects = [...OBJECTS];
-      currentIndex = 0;
-      applySizingForImage(usableObjects[0]);
     });
 
         const isMobileMode =
