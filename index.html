@@ -31,19 +31,28 @@
       }
     }
 
-        header {
+      header {
       position: fixed;
-      top: 24px;
-      left: 24px;
-      width: min(75vw, 1200px);
+      top: 0;
+      left: 0;
+      width: min(82vw, 1240px);
       z-index: 1000;
-      padding: 16px 22px;
-      background: rgba(255, 255, 255, 0.82);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      border: 1px solid rgba(17, 17, 17, 0.08);
+      padding: 40px 72px 72px 40px;
+      background: radial-gradient(
+        ellipse at 26% 34%,
+        rgba(255, 255, 255, 0.96) 0%,
+        rgba(255, 255, 255, 0.84) 48%,
+        rgba(255, 255, 255, 0) 82%
+      );
+      border: none;
       line-height: 1.05;
+      pointer-events: none;
     }
+
+    header a {
+      pointer-events: auto;
+    }
+
 
     header .name {
       margin: 0;
