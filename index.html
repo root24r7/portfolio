@@ -116,7 +116,7 @@
   <img id="cursor-object" alt="" aria-hidden="true" />
 
   <script>
-    // Deine freigestellten PNG-Dateien (liegen direkt neben index.html im portfolio-Repo):
+        // Deine freigestellten PNG-Dateien (liegen direkt neben index.html im portfolio-Repo):
     const OBJECTS = [
       "objekt1.png",
       "objekt2.png",
@@ -126,7 +126,7 @@
       "objekt6.png"
     ];
 
-        const MIN_WIDTH = 500;   // Mindestbreite in px (darunter gilt ein Bild als „zu klein“)
+    const MIN_WIDTH = 500;   // Mindestbreite in px (darunter gilt ein Bild als „zu klein“)
     const MIN_HEIGHT = 500;  // Mindesthöhe in px
     const MAX_SCALE = 1.0;   // 1.0 = nie größer als die Originalpixel; bei großen Bildern greift CSS (66vw/66vh)
 
@@ -137,12 +137,12 @@
     function applySizingForImage(src) {
       const probe = new Image();
       probe.onload = () => {
-        const targetW = window.innerWidth * 0.66;
+        const isMobile = window.innerWidth <= 720;
+        const targetW = window.innerWidth * (isMobile ? 0.78 : 0.66);
         const targetH = window.innerHeight * 0.66;
         const maxAllowedW = probe.naturalWidth * MAX_SCALE;
         const maxAllowedH = probe.naturalHeight * MAX_SCALE;
 
-        // Nimmt 2/3 Screen, deckelt aber auf Originalgröße, falls das PNG zu klein ist
         const finalW = Math.min(targetW, maxAllowedW);
         const finalH = Math.min(targetH, maxAllowedH);
 
@@ -153,7 +153,7 @@
       probe.src = src;
     }
 
-    // Filtern, welche Bilder überhaupt groß genug sind
+    // Filtern, welche Bilder groß genug sind
     Promise.all(
       OBJECTS.map(
         (src) =>
@@ -169,19 +169,16 @@
       )
     ).then((results) => {
       usableObjects = results.filter(Boolean);
-      // Fallback: falls alle zu klein sind, trotzdem irgendwas anzeigen statt leerem Screen
       if (usableObjects.length === 0) usableObjects = [...OBJECTS];
       currentIndex = 0;
       applySizingForImage(usableObjects[0]);
     });
 
-    document.addEventListener("click", (e) => {
-      if (e.target.closest("a")) return;
-      if (usableObjects.length <= 1) return;
-      currentIndex = (currentIndex + 1) % usableObjects.length;
-      applySizingForImage(usableObjects[currentIndex]);
+    // Desktop: folgt dem Cursor
+    document.addEventListener("mousemove", (e) => {
+      imgEl.style.left = e.clientX + "px";
+      imgEl.style.top = e.clientY + "px";
     });
-
 
     // Mobil: folgt dem Finger
     document.addEventListener("touchmove", (e) => {
@@ -194,10 +191,18 @@
     // Klick wechselt zum nächsten Objekt (E-Mail-Link bleibt klickbar)
     document.addEventListener("click", (e) => {
       if (e.target.closest("a")) return;
-      if (OBJECTS.length <= 1) return;
-      currentIndex = (currentIndex + 1) % OBJECTS.length;
-      imgEl.src = OBJECTS[currentIndex];
+      if (usableObjects.length <= 1) return;
+      currentIndex = (currentIndex + 1) % usableObjects.length;
+      applySizingForImage(usableObjects[currentIndex]);
     });
+
+    // Bei Fenstergrößenänderung aktuelles Bild neu einpassen
+    window.addEventListener("resize", () => {
+      if (usableObjects.length > 0) {
+        applySizingForImage(usableObjects[currentIndex]);
+      }
+    });
+
   </script>
 </body>
 </html>
