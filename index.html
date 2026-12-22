@@ -126,24 +126,62 @@
       "objekt6.png"
     ];
 
+        const MIN_WIDTH = 500;   // Mindestbreite in px (darunter gilt ein Bild als „zu klein“)
+    const MIN_HEIGHT = 500;  // Mindesthöhe in px
+    const MAX_SCALE = 1.0;   // 1.0 = nie größer als die Originalpixel; bei großen Bildern greift CSS (66vw/66vh)
+
     const imgEl = document.getElementById("cursor-object");
+    let usableObjects = [];
     let currentIndex = 0;
 
-    if (OBJECTS.length > 0) {
-      imgEl.src = OBJECTS[0];
+    function applySizingForImage(src) {
+      const probe = new Image();
+      probe.onload = () => {
+        const targetW = window.innerWidth * 0.66;
+        const targetH = window.innerHeight * 0.66;
+        const maxAllowedW = probe.naturalWidth * MAX_SCALE;
+        const maxAllowedH = probe.naturalHeight * MAX_SCALE;
+
+        // Nimmt 2/3 Screen, deckelt aber auf Originalgröße, falls das PNG zu klein ist
+        const finalW = Math.min(targetW, maxAllowedW);
+        const finalH = Math.min(targetH, maxAllowedH);
+
+        imgEl.style.width = `${Math.round(finalW)}px`;
+        imgEl.style.height = `${Math.round(finalH)}px`;
+        imgEl.src = src;
+      };
+      probe.src = src;
     }
 
-    // Alle Objekte vorladen, damit der Klick sofort wechselt
-    OBJECTS.forEach((src) => {
-      const preload = new Image();
-      preload.src = src;
+    // Filtern, welche Bilder überhaupt groß genug sind
+    Promise.all(
+      OBJECTS.map(
+        (src) =>
+          new Promise((resolve) => {
+            const test = new Image();
+            test.onload = () => {
+              const ok = test.naturalWidth >= MIN_WIDTH || test.naturalHeight >= MIN_HEIGHT;
+              resolve(ok ? src : null);
+            };
+            test.onerror = () => resolve(null);
+            test.src = src;
+          })
+      )
+    ).then((results) => {
+      usableObjects = results.filter(Boolean);
+      // Fallback: falls alle zu klein sind, trotzdem irgendwas anzeigen statt leerem Screen
+      if (usableObjects.length === 0) usableObjects = [...OBJECTS];
+      currentIndex = 0;
+      applySizingForImage(usableObjects[0]);
     });
 
-    // Desktop: folgt dem Cursor
-    document.addEventListener("mousemove", (e) => {
-      imgEl.style.left = e.clientX + "px";
-      imgEl.style.top = e.clientY + "px";
+    document.addEventListener("click", (e) => {
+      if (e.target.closest("a")) return;
+      if (usableObjects.length <= 1) return;
+      currentIndex = (currentIndex + 1) % usableObjects.length;
+      applySizingForImage(usableObjects[currentIndex]);
     });
+
 
     // Mobil: folgt dem Finger
     document.addEventListener("touchmove", (e) => {
